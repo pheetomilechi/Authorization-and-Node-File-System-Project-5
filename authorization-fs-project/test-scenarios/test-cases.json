@@ -1,0 +1,76 @@
+{
+    "project": "Authorization & Node File System Project 5",
+    "test_scenarios": [
+      {
+        "id": 1,
+        "name": "RBAC - Admin Full Access",
+        "user": "alice",
+        "role": "admin",
+        "endpoint": "/rbac/files/config.json/delete",
+        "method": "DELETE",
+        "expected_status": 200,
+        "reason": "Admins have explicit permission to delete files[cite: 45]."
+      },
+      {
+        "id": 2,
+        "name": "RBAC - Editor Unauthorized Delete",
+        "user": "bob",
+        "role": "editor",
+        "endpoint": "/rbac/files/marketing_plan.txt/delete",
+        "method": "DELETE",
+        "expected_status": 403,
+        "reason": "Editors can read and write, but only admins can delete[cite: 45]."
+      },
+      {
+        "id": 3,
+        "name": "ABAC - Clearance Level Check (Failure)",
+        "user": "charlie",
+        "role": "viewer",
+        "endpoint": "/abac/files/server_logs.txt/read",
+        "method": "GET",
+        "expected_status": 403,
+        "reason": "Charlie (public clearance) cannot access 'top-secret' logs[cite: 42, 51]."
+      },
+      {
+        "id": 4,
+        "name": "ABAC - Department Alignment (Success)",
+        "user": "bob",
+        "department": "marketing",
+        "endpoint": "/abac/files/marketing_plan.txt/read",
+        "method": "GET",
+        "expected_status": 200,
+        "reason": "User department matches file department and clearance is sufficient[cite: 42, 51]."
+      },
+      {
+        "id": 5,
+        "name": "Permission - Granular Delete Check",
+        "user": "eve",
+        "endpoint": "/files/delete",
+        "method": "DELETE",
+        "payload": { "filename": "old_code.js" },
+        "expected_status": 403,
+        "reason": "Eve (contributor) lacks the specific 'file:delete' permission[cite: 54, 56]."
+      },
+      {
+        "id": 6,
+        "name": "Directory - Auditor Access",
+        "user": "diana",
+        "role": "auditor",
+        "endpoint": "/directories/list",
+        "method": "GET",
+        "expected_status": 200,
+        "reason": "Auditors are permitted to list directory contents for compliance[cite: 42, 59]."
+      },
+      {
+        "id": 7,
+        "name": "ABAC - Business Hours Logic",
+        "user": "eve",
+        "department": "engineering",
+        "endpoint": "/abac/files/dev_specs.txt/write",
+        "method": "POST",
+        "payload": { "content": "Update" },
+        "expected_status": "Dependent on Time",
+        "reason": "Non-admins can only write if it is currently business hours[cite: 51]."
+      }
+    ]
+  }
